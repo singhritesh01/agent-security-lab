@@ -1,0 +1,65 @@
+# Root of the uv workspace. Each project folder is its own Python package;
+# this file only holds shared tooling config and the list of members.
+[project]
+name = "agent-security-lab"
+version = "0.0.0"
+description = "Ten hands-on projects in Agentic AI security."
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["common", "01-injection-scanner"]
+
+[tool.uv.sources]
+agentsec-common = { workspace = true }
+injection-scanner = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "agentsec-common",
+    "injection-scanner",
+    "ruff",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "bandit[toml]",
+    "pre-commit",
+]
+
+# ---------- ruff: linter + formatter ----------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F/W: pycodestyle+pyflakes, I: import order, B: bugbear (likely bugs),
+# UP: modern syntax, S: security (bandit rules), N: naming, SIM: simplify, RUF: ruff-specific
+select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.isort]
+known-first-party = ["agentsec_common", "injection_scanner"]
+
+# ---------- mypy: static type checker ----------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+explicit_package_bases = true
+mypy_path = ["common/src", "01-injection-scanner/src"]
+files = ["common/src", "01-injection-scanner/src"]
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["common/tests", "01-injection-scanner/tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+
+# ---------- bandit: security linter ----------
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
