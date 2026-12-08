@@ -145,6 +145,7 @@ Exit codes: `0` clean, `1` findings at or above `--fail-on`, `2` usage or input 
 **Python API**
 ```python
 from injection_scanner import scan_text
+
 result = scan_text(untrusted_html, content_type="text/html")
 if result.verdict == "malicious":
     ...  # drop the document, or quarantine it for review
